@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>RunForGood – Digital Charity Run/Walk Events</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;700&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary: #e84c2b;
+      --accent: #f7c948;
+      --dark: #0f0f0f;
+      --light: #f9f5ee;
+      --white: #ffffff;
+      --muted: #6b6b6b;
+      --card-bg: #ffffff;
+      --border: #e2e2e2;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--light); color: var(--dark); }
+
+    /* NAV */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(15,15,15,0.96); backdrop-filter: blur(8px);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 5%; height: 64px;
+    }
+    .nav-logo { font-family: 'Bebas Neue', sans-serif; font-size: 28px; color: var(--accent); letter-spacing: 2px; text-decoration: none; }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a { color: #ccc; text-decoration: none; font-size: 14px; font-weight: 500; transition: color .2s; }
+    .nav-links a:hover { color: var(--accent); }
+    .nav-btn { background: var(--primary); color: white; border: none; padding: 10px 22px; border-radius: 50px; font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 14px; cursor: pointer; transition: transform .2s, background .2s; }
+    .nav-btn:hover { background: #cf3a1c; transform: scale(1.04); }
+    .hamburger { display: none; flex-direction: column; gap: 5px; cursor: pointer; }
+    .hamburger span { width: 24px; height: 2px; background: white; border-radius: 2px; transition: .3s; }
+
+    /* HERO */
+    .hero {
+      min-height: 100vh; background: var(--dark);
+      display: flex; flex-direction: column; justify-content: center; align-items: flex-start;
+      padding: 100px 7% 60px;
+      position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: ''; position: absolute; top: -80px; right: -80px;
+      width: 540px; height: 540px; border-radius: 50%;
+      background: radial-gradient(circle, rgba(232,76,43,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-tag { background: var(--primary); color: white; font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; padding: 6px 16px; border-radius: 50px; display: inline-block; margin-bottom: 24px; }
+    .hero h1 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(54px, 9vw, 110px); color: white; line-height: 0.92; margin-bottom: 28px; }
+    .hero h1 span { color: var(--accent); }
+    .hero p { color: #aaa; font-size: 18px; max-width: 520px; line-height: 1.7; margin-bottom: 40px; }
+    .hero-buttons { display: flex; gap: 16px; flex-wrap: wrap; }
+    .btn-primary { background: var(--primary); color: white; padding: 16px 36px; border-radius: 50px; font-weight: 700; font-size: 16px; text-decoration: none; transition: transform .2s, background .2s; display: inline-block; }
+    .btn-primary:hover { transform: translateY(-2px); background: #cf3a1c; }
+    .btn-outline { border: 2px solid rgba(255,255,255,0.3); color: white; padding: 16px 36px; border-radius: 50px; font-weight: 700; font-size: 16px; text-decoration: none; transition: .2s; display: inline-block; }
+    .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+    .hero-stats { display: flex; gap: 48px; margin-top: 64px; }
+    .stat-num { font-family: 'Bebas Neue', sans-serif; font-size: 42px; color: white; line-height: 1; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-top: 4px; }
+
+    /* SECTION SHARED */
+    section { padding: 90px 7%; }
+    .section-label { font-size: 12px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: var(--primary); margin-bottom: 12px; }
+    .section-title { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 5vw, 56px); line-height: 1; margin-bottom: 20px; }
+    .section-sub { color: var(--muted); font-size: 16px; max-width: 560px; line-height: 1.7; margin-bottom: 48px; }
+
+    /* HOW IT WORKS */
+    .how-it-works { background: var(--dark); color: white; }
+    .steps-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 32px; }
+    .step-card { position: relative; padding: 36px 28px; background: #1a1a1a; border-radius: 16px; border: 1px solid #2a2a2a; transition: border-color .2s; }
+    .step-card:hover { border-color: var(--primary); }
+    .step-num { font-family: 'Bebas Neue', sans-serif; font-size: 64px; color: rgba(232,76,43,0.15); line-height: 1; margin-bottom: 16px; }
+    .step-icon { font-size: 28px; margin-bottom: 14px; }
+    .step-card h3 { font-size: 18px; font-weight: 700; color: white; margin-bottom: 10px; }
+    .step-card p { font-size: 14px; color: #999; line-height: 1.6; }
+
+    /* EVENTS */
+    .events-section { background: var(--light); }
+    .events-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px; }
+    .event-card { background: white; border-radius: 20px; overflow: hidden; border: 1px solid var(--border); transition: transform .25s, box-shadow .25s; }
+    .event-card:hover { transform: translateY(-6px); box-shadow: 0 20px 48px rgba(0,0,0,0.1); }
+    .event-img { height: 200px; position: relative; display: flex; align-items: flex-end; padding: 20px; }
+    .ev1 { background: linear-gradient(135deg, #e84c2b 0%, #f7974e 100%); }
+    .ev2 { background: linear-gradient(135deg, #1a6ef5 0%, #5ba4f7 100%); }
+    .ev3 { background: linear-gradient(135deg, #2db87a 0%, #5be0aa 100%); }
+    .ev4 { background: linear-gradient(135deg, #9b3fce 0%, #c87af5 100%); }
+    .event-badge { background: rgba(255,255,255,0.2); backdrop-filter: blur(8px); color: white; font-size: 12px; font-weight: 700; padding: 5px 14px; border-radius: 50px; }
+    .event-body { padding: 24px; }
+    .event-date { font-size: 12px; color: var(--primary); font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 8px; }
+    .event-body h3 { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+    .event-body p { font-size: 14px; color: var(--muted); line-height: 1.6; margin-bottom: 20px; }
+    .event-footer { display: flex; justify-content: space-between; align-items: center; }
+    .raised-bar { flex: 1; margin-right: 16px; }
+    .raised-label { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+    .bar-bg { background: #f0ece2; border-radius: 50px; height: 6px; }
+    .bar-fill { height: 6px; border-radius: 50px; background: var(--primary); }
+    .join-btn { background: var(--dark); color: white; border: none; padding: 10px 20px; border-radius: 50px; font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; transition: background .2s; }
+    .join-btn:hover { background: var(--primary); }
+
+    /* LEADERBOARD */
+    .leaderboard-section { background: white; }
+    .lb-table { width: 100%; border-collapse: collapse; }
+    .lb-table th { text-align: left; font-size: 13px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 1px; padding: 12px 16px; border-bottom: 2px solid var(--border); }
+    .lb-table td { padding: 16px 16px; border-bottom: 1px solid var(--border); font-size: 15px; vertical-align: middle; }
+    .rank-badge { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; }
+    .r1 { background: #fff7d6; color: #c9900a; }
+    .r2 { background: #f2f2f2; color: #666; }
+    .r3 { background: #feeee3; color: #b84a17; }
+    .r-default { background: #f6f6f6; color: #999; }
+    .runner-name { font-weight: 600; }
+    .runner-miles { font-weight: 700; color: var(--primary); }
+    .runner-raised { color: #2db87a; font-weight: 700; }
+    .avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; margin-right: 12px; }
+    .av1 { background: #e84c2b; } .av2 { background: #1a6ef5; } .av3 { background: #2db87a; }
+    .av4 { background: #9b3fce; } .av5 { background: #f7c948; color: #333; }
+    .runner-cell { display: flex; align-items: center; }
+
+    /* DONATION WIDGET */
+    .donate-section { background: var(--dark); color: white; }
+    .donate-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; }
+    .donate-form { background: #1a1a1a; border-radius: 20px; padding: 40px; border: 1px solid #2a2a2a; }
+    .donate-form h3 { font-size: 22px; font-weight: 700; margin-bottom: 28px; }
+    .form-label { font-size: 13px; font-weight: 700; color: #999; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 10px; display: block; }
+    .amount-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+    .amount-btn { background: #2a2a2a; color: white; border: 1px solid #3a3a3a; padding: 14px; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; transition: .2s; }
+    .amount-btn:hover, .amount-btn.active { background: var(--primary); border-color: var(--primary); }
+    .custom-input { width: 100%; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 10px; color: white; padding: 14px 16px; font-size: 16px; font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 20px; }
+    .custom-input:focus { border-color: var(--primary); }
+    .select-cause { width: 100%; background: #2a2a2a; border: 1px solid #3a3a3a; border-radius: 10px; color: white; padding: 14px 16px; font-size: 15px; font-family: 'DM Sans', sans-serif; outline: none; margin-bottom: 24px; cursor: pointer; }
+    .donate-btn-full { width: 100%; background: var(--primary); color: white; border: none; padding: 18px; border-radius: 50px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: .2s; }
+    .donate-btn-full:hover { background: #cf3a1c; }
+    .donate-info h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(36px, 4vw, 52px); margin-bottom: 20px; }
+    .donate-info p { color: #aaa; line-height: 1.7; margin-bottom: 28px; }
+    .impact-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+    .impact-list li { display: flex; align-items: center; gap: 14px; font-size: 15px; color: #ccc; }
+    .impact-icon { width: 40px; height: 40px; background: rgba(232,76,43,0.15); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 18px; flex-shrink: 0; }
+
+    /* TESTIMONIALS */
+    .testimonials { background: var(--light); }
+    .testi-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px; }
+    .testi-card { background: white; border-radius: 20px; padding: 30px; border: 1px solid var(--border); }
+    .stars { color: var(--accent); font-size: 16px; margin-bottom: 16px; }
+    .testi-card p { font-size: 15px; line-height: 1.7; color: #444; margin-bottom: 24px; font-style: italic; }
+    .testi-author { display: flex; align-items: center; gap: 12px; }
+    .testi-avatar { width: 42px; height: 42px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; color: white; }
+    .t1 { background: #e84c2b; } .t2 { background: #1a6ef5; } .t3 { background: #2db87a; }
+    .author-name { font-weight: 700; font-size: 14px; }
+    .author-sub { font-size: 12px; color: var(--muted); }
+
+    /* REGISTER */
+    .register-section { background: var(--primary); color: white; text-align: center; }
+    .register-section h2 { font-family: 'Bebas Neue', sans-serif; font-size: clamp(40px, 6vw, 72px); margin-bottom: 16px; }
+    .register-section p { font-size: 18px; opacity: 0.85; max-width: 520px; margin: 0 auto 40px; line-height: 1.6; }
+    .reg-input-row { display: flex; max-width: 500px; margin: 0 auto; gap: 0; border-radius: 50px; overflow: hidden; border: 2px solid rgba(255,255,255,0.3); }
+    .reg-input { flex: 1; background: rgba(0,0,0,0.2); border: none; color: white; padding: 16px 24px; font-size: 15px; font-family: 'DM Sans', sans-serif; outline: none; }
+    .reg-input::placeholder { color: rgba(255,255,255,0.5); }
+    .reg-submit { background: white; color: var(--primary); border: none; padding: 16px 28px; font-weight: 700; font-size: 15px; cursor: pointer; font-family: 'DM Sans', sans-serif; transition: background .2s; }
+    .reg-submit:hover { background: var(--accent); }
+
+    /* FOOTER */
+    footer { background: #0a0a0a; color: #888; padding: 60px 7% 30px; }
+    .footer-top { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand p { font-size: 14px; line-height: 1.7; margin-top: 14px; max-width: 280px; }
+    .footer-col h4 { color: white; font-size: 14px; font-weight: 700; margin-bottom: 18px; }
+    .footer-col ul { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .footer-col a { color: #888; font-size: 14px; text-decoration: none; transition: color .2s; }
+    .footer-col a:hover { color: var(--accent); }
+    .footer-bottom { border-top: 1px solid #1a1a1a; padding-top: 24px; display: flex; justify-content: space-between; font-size: 13px; }
+
+    /* MODAL */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 1000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .modal-overlay.open { opacity: 1; pointer-events: all; }
+    .modal { background: white; border-radius: 24px; padding: 40px; max-width: 480px; width: 90%; position: relative; transform: scale(0.95); transition: transform .25s; }
+    .modal-overlay.open .modal { transform: scale(1); }
+    .modal h3 { font-size: 24px; font-weight: 700; margin-bottom: 8px; }
+    .modal p { color: var(--muted); margin-bottom: 24px; }
+    .modal-close { position: absolute; top: 20px; right: 20px; width: 32px; height: 32px; background: #f0ece2; border: none; border-radius: 50%; cursor: pointer; font-size: 18px; display: flex; align-items: center; justify-content: center; }
+    .modal-input { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; font-size: 15px; font-family: 'DM Sans', sans-serif; margin-bottom: 14px; outline: none; }
+    .modal-input:focus { border-color: var(--primary); }
+    .modal-btn { width: 100%; background: var(--primary); color: white; border: none; padding: 16px; border-radius: 50px; font-size: 16px; font-weight: 700; cursor: pointer; font-family: 'DM Sans', sans-serif; margin-top: 8px; transition: background .2s; }
+    .modal-btn:hover { background: #cf3a1c; }
+
+    /* TOAST */
+    .toast { position: fixed; bottom: 30px; right: 30px; background: #0f0f0f; color: white; padding: 16px 24px; border-radius: 14px; font-size: 14px; font-weight: 500; z-index: 9999; transform: translateY(60px); opacity: 0; transition: .35s; max-width: 320px; line-height: 1.5; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast-icon { margin-right: 8px; }
+
+    /* RESPONSIVE */
+    @media (max-width: 900px) {
+      .donate-grid { grid-template-columns: 1fr; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 32px; }
+      .nav-links { display: none; }
+      .hamburger { display: flex; }
+    }
+    @media (max-width: 600px) {
+      .hero-stats { gap: 28px; flex-wrap: wrap; }
+      .footer-top { grid-template-columns: 1fr; }
+      .footer-bottom { flex-direction: column; gap: 8px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">RunForGood</a>
+  <ul class="nav-links">
+    <li><a href="#events">Events</a></li>
+    <li><a href="#leaderboard">Leaderboard</a></li>
+    <li><a href="#donate">Donate</a></li>
+    <li><a href="#about">About</a></li>
+  </ul>
+  <button class="nav-btn" onclick="openModal()">Join Now</button>
+  <div class="hamburger" onclick="toggleMenu()"><span></span><span></span><span></span></div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <span class="hero-tag">Virtual Events 2025–26</span>
+  <h1>RUN. WALK.<br><span>CHANGE</span><br>THE WORLD.</h1>
+  <p>Join thousands of virtual runners and walkers raising funds for causes that matter. Track your miles, climb the leaderboard, and make every step count.</p>
+  <div class="hero-buttons">
+    <a href="#events" class="btn-primary">Browse Events</a>
+    <a href="#donate" class="btn-outline">Donate Now</a>
+  </div>
+  <div class="hero-stats">
+    <div>
+      <div class="stat-num">₹48L+</div>
+      <div class="stat-label">Funds Raised</div>
+    </div>
+    <div>
+      <div class="stat-num">12K+</div>
+      <div class="stat-label">Participants</div>
+    </div>
+    <div>
+      <div class="stat-num">38</div>
+      <div class="stat-label">Active Causes</div>
+    </div>
+    <div>
+      <div class="stat-num">5.2L</div>
+      <div class="stat-label">KMs Logged</div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="about">
+  <p class="section-label" style="color: var(--accent);">How It Works</p>
+  <h2 class="section-title" style="color: white;">Four Simple Steps<br>to Make a Difference</h2>
+  <div class="steps-grid">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <div class="step-icon">🏁</div>
+      <h3>Register for an Event</h3>
+      <p>Pick a virtual run or walk event aligned with a cause you care about — education, health, environment, or more.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔗</div>
+      <h3>Share Your Fundraiser</h3>
+      <p>Get a unique fundraising link. Share with friends, family, and colleagues via WhatsApp, Instagram, or email.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <div class="step-icon">👟</div>
+      <h3>Log Your Miles</h3>
+      <p>Run or walk anytime, anywhere. Connect your fitness app or manually log your distance each day.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">04</div>
+      <div class="step-icon">🏆</div>
+      <h3>Earn Rewards & Impact</h3>
+      <p>Earn digital badges, climb the leaderboard, and get a personalized impact certificate when funds reach their goal.</p>
+    </div>
+  </div>
+</section>
+
+<!-- EVENTS -->
+<section class="events-section" id="events">
+  <p class="section-label">Upcoming Events</p>
+  <h2 class="section-title">Find Your Race.<br>Fuel a Cause.</h2>
+  <p class="section-sub">All events run virtually — log your distance at your own pace, from any city in India or around the world.</p>
+  <div class="events-grid">
+    <div class="event-card">
+      <div class="event-img ev1">
+        <span class="event-badge">🏃 5K Run</span>
+      </div>
+      <div class="event-body">
+        <div class="event-date">May 15–21, 2025</div>
+        <h3>Miles for Meals</h3>
+        <p>Every km you run feeds a child for a day. Join India's biggest virtual hunger awareness run.</p>
+        <div class="event-footer">
+          <div class="raised-bar">
+            <div class="raised-label"><span>₹3,20,000 raised</span><span>80%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 80%"></div></div>
+          </div>
+          <button class="join-btn" onclick="showToast('✅ Registered for Miles for Meals!')">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-img ev2">
+        <span class="event-badge">🚶 10K Walk</span>
+      </div>
+      <div class="event-body">
+        <div class="event-date">June 1–7, 2025</div>
+        <h3>Walk for Water</h3>
+        <p>Help build clean water infrastructure in rural Gujarat. Walk 10K steps daily for 7 days.</p>
+        <div class="event-footer">
+          <div class="raised-bar">
+            <div class="raised-label"><span>₹1,85,000 raised</span><span>55%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 55%; background: #1a6ef5;"></div></div>
+          </div>
+          <button class="join-btn" onclick="showToast('✅ Registered for Walk for Water!')">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-img ev3">
+        <span class="event-badge">🌿 Half Marathon</span>
+      </div>
+      <div class="event-body">
+        <div class="event-date">June 20–30, 2025</div>
+        <h3>Green Stride</h3>
+        <p>A 21km virtual half marathon to fund tree plantation drives across 5 Indian states.</p>
+        <div class="event-footer">
+          <div class="raised-bar">
+            <div class="raised-label"><span>₹4,60,000 raised</span><span>92%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 92%; background: #2db87a;"></div></div>
+          </div>
+          <button class="join-btn" onclick="showToast('✅ Registered for Green Stride!')">Join</button>
+        </div>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-img ev4">
+        <span class="event-badge">💜 1K Fun Walk</span>
+      </div>
+      <div class="event-body">
+        <div class="event-date">July 5–10, 2025</div>
+        <h3>Mind Matters March</h3>
+        <p>Walk in solidarity for mental health awareness. Funds go to free counselling programs for students.</p>
+        <div class="event-footer">
+          <div class="raised-bar">
+            <div class="raised-label"><span>₹72,000 raised</span><span>36%</span></div>
+            <div class="bar-bg"><div class="bar-fill" style="width: 36%; background: #9b3fce;"></div></div>
+          </div>
+          <button class="join-btn" onclick="showToast('✅ Registered for Mind Matters!')">Join</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD -->
+<section class="leaderboard-section" id="leaderboard">
+  <p class="section-label">Top Fundraisers</p>
+  <h2 class="section-title">This Month's<br>Champions</h2>
+  <p class="section-sub">These incredible participants are leading the charge. Every step they take transforms lives.</p>
+  <table class="lb-table">
+    <thead>
+      <tr>
+        <th>Rank</th>
+        <th>Runner</th>
+        <th>Distance</th>
+        <th>Raised</th>
+        <th>Event</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><div class="rank-badge r1">1</div></td>
+        <td><div class="runner-cell"><div class="avatar av1">AP</div><div><div class="runner-name">Aarav Patel</div><div style="font-size:12px;color:var(--muted);">Ahmedabad</div></div></div></td>
+        <td class="runner-miles">148.2 km</td>
+        <td class="runner-raised">₹52,400</td>
+        <td style="font-size:13px;">Miles for Meals</td>
+      </tr>
+      <tr>
+        <td><div class="rank-badge r2">2</div></td>
+        <td><div class="runner-cell"><div class="avatar av2">SM</div><div><div class="runner-name">Sneha Mehta</div><div style="font-size:12px;color:var(--muted);">Surat</div></div></div></td>
+        <td class="runner-miles">132.6 km</td>
+        <td class="runner-raised">₹48,200</td>
+        <td style="font-size:13px;">Green Stride</td>
+      </tr>
+      <tr>
+        <td><div class="rank-badge r3">3</div></td>
+        <td><div class="runner-cell"><div class="avatar av3">RD</div><div><div class="runner-name">Rohan Desai</div><div style="font-size:12px;color:var(--muted);">Mumbai</div></div></div></td>
+        <td class="runner-miles">119.0 km</td>
+        <td class="runner-raised">₹39,750</td>
+        <td style="font-size:13px;">Walk for Water</td>
+      </tr>
+      <tr>
+        <td><div class="rank-badge r-default">4</div></td>
+        <td><div class="runner-cell"><div class="avatar av4">PK</div><div><div class="runner-name">Priya Kapoor</div><div style="font-size:12px;color:var(--muted);">Delhi</div></div></div></td>
+        <td class="runner-miles">105.4 km</td>
+        <td class="runner-raised">₹31,600</td>
+        <td style="font-size:13px;">Mind Matters</td>
+      </tr>
+      <tr>
+        <td><div class="rank-badge r-default">5</div></td>
+        <td><div class="runner-cell"><div class="avatar av5">VJ</div><div><div class="runner-name">Vivaan Joshi</div><div style="font-size:12px;color:var(--muted);">Vadodara</div></div></div></td>
+        <td class="runner-miles">98.7 km</td>
+        <td class="runner-raised">₹27,300</td>
+        <td style="font-size:13px;">Green Stride</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- DONATE -->
+<section class="donate-section" id="donate">
+  <div class="donate-grid">
+    <div class="donate-info">
+      <p class="section-label" style="color: var(--accent);">Make an Impact</p>
+      <h2 class="section-title" style="color: white;">Every Rupee<br>Runs Further</h2>
+      <p>You don't have to run to make a difference. Direct donations go 100% toward vetted NGO partners — zero platform fees.</p>
+      <ul class="impact-list">
+        <li><div class="impact-icon">🍱</div> ₹200 feeds a child for a week</li>
+        <li><div class="impact-icon">💧</div> ₹500 provides clean water for a month</li>
+        <li><div class="impact-icon">📚</div> ₹1,000 funds school supplies for a year</li>
+        <li><div class="impact-icon">🌳</div> ₹250 plants and nurtures one tree</li>
+      </ul>
+    </div>
+    <div class="donate-form">
+      <h3>Choose Your Amount</h3>
+      <span class="form-label">Quick Select</span>
+      <div class="amount-grid">
+        <button class="amount-btn active" onclick="selectAmount(this, '200')">₹200</button>
+        <button class="amount-btn" onclick="selectAmount(this, '500')">₹500</button>
+        <button class="amount-btn" onclick="selectAmount(this, '1000')">₹1,000</button>
+        <button class="amount-btn" onclick="selectAmount(this, '2000')">₹2,000</button>
+        <button class="amount-btn" onclick="selectAmount(this, '5000')">₹5,000</button>
+        <button class="amount-btn" onclick="selectAmount(this, 'custom')">Custom</button>
+      </div>
+      <span class="form-label">Or Enter Amount</span>
+      <input class="custom-input" type="number" id="customAmount" placeholder="₹ Enter amount" min="1"/>
+      <span class="form-label">Choose a Cause</span>
+      <select class="select-cause">
+        <option>🍱 Fight Child Hunger</option>
+        <option>💧 Clean Water Access</option>
+        <option>📚 Education for All</option>
+        <option>🌳 Plant a Tree</option>
+        <option>💜 Mental Health Support</option>
+      </select>
+      <button class="donate-btn-full" onclick="processDonation()">Donate Securely →</button>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testimonials">
+  <p class="section-label">Stories</p>
+  <h2 class="section-title">Real People.<br>Real Impact.</h2>
+  <div class="testi-grid">
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"I ran 5KM every morning for a week and raised ₹18,000 for hunger relief. The leaderboard kept me motivated — I've never felt more purposeful while running!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar t1">AP</div>
+        <div><div class="author-name">Aarav Patel</div><div class="author-sub">Miles for Meals, 2025</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"As someone who can't run far, the 1K walk option was perfect for me. The cause resonated deeply and my whole office joined as a team. We raised ₹42,000 together!"</p>
+      <div class="testi-author">
+        <div class="testi-avatar t2">SM</div>
+        <div><div class="author-name">Sneha Mehta</div><div class="author-sub">Mind Matters March, 2025</div></div>
+      </div>
+    </div>
+    <div class="testi-card">
+      <div class="stars">★★★★★</div>
+      <p>"RunForGood made it so easy to fundraise virtually. I shared my link on Instagram and donations rolled in from across India. The impact certificate was a beautiful touch."</p>
+      <div class="testi-author">
+        <div class="testi-avatar t3">RD</div>
+        <div><div class="author-name">Rohan Desai</div><div class="author-sub">Green Stride, 2025</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REGISTER CTA -->
+<section class="register-section">
+  <h2>Ready to Run for Good?</h2>
+  <p>Sign up free and get notified about the next virtual event in your area.</p>
+  <div class="reg-input-row">
+    <input class="reg-input" type="email" id="regEmail" placeholder="Enter your email address"/>
+    <button class="reg-submit" onclick="registerEmail()">Get Started →</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <a class="nav-logo" href="#" style="font-size:24px;">RunForGood</a>
+      <p>India's leading platform for virtual charity run and walk events. Every step creates change.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Events</h4>
+      <ul>
+        <li><a href="#">Browse Events</a></li>
+        <li><a href="#">Create an Event</a></li>
+        <li><a href="#">Past Events</a></li>
+        <li><a href="#">Corporate Runs</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">FAQ</a></li>
+        <li><a href="#">Contact Us</a></li>
+        <li><a href="#">NGO Partners</a></li>
+        <li><a href="#">Privacy Policy</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Connect</h4>
+      <ul>
+        <li><a href="#">Instagram</a></li>
+        <li><a href="#">Twitter/X</a></li>
+        <li><a href="#">LinkedIn</a></li>
+        <li><a href="#">WhatsApp</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 RunForGood. Made for good.</span>
+    <span>Built with ❤️ in Ahmedabad, India</span>
+  </div>
+</footer>
+
+<!-- JOIN MODAL -->
+<div class="modal-overlay" id="joinModal" onclick="closeOnOverlay(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <h3>Join RunForGood</h3>
+    <p>Create your free account and start running for a cause you love.</p>
+    <input class="modal-input" type="text" placeholder="Full Name" />
+    <input class="modal-input" type="email" placeholder="Email Address" />
+    <input class="modal-input" type="password" placeholder="Create Password" />
+    <button class="modal-btn" onclick="handleSignup()">Create Free Account</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon"></span><span id="toastMsg"></span></div>
+
+<script>
+  function openModal() {
+    document.getElementById('joinModal').classList.add('open');
+  }
+  function closeModal() {
+    document.getElementById('joinModal').classList.remove('open');
+  }
+  function closeOnOverlay(e) {
+    if (e.target.id === 'joinModal') closeModal();
+  }
+  function showToast(msg, duration = 3000) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), duration);
+  }
+  function handleSignup() {
+    closeModal();
+    showToast('🎉 Welcome aboard! Check your email to verify.');
+  }
+  function selectAmount(btn, val) {
+    document.querySelectorAll('.amount-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const inp = document.getElementById('customAmount');
+    if (val !== 'custom') { inp.value = val; } else { inp.focus(); }
+  }
+  function processDonation() {
+    const amt = document.getElementById('customAmount').value;
+    if (!amt || amt < 1) { showToast('⚠️ Please enter a valid donation amount.'); return; }
+    showToast(`✅ Thank you! ₹${Number(amt).toLocaleString('en-IN')} donated successfully. 💙`);
+  }
+  function registerEmail() {
+    const e = document.getElementById('regEmail').value;
+    if (!e || !e.includes('@')) { showToast('⚠️ Please enter a valid email.'); return; }
+    showToast(`✅ You're on the list, ${e.split('@')[0]}! We'll be in touch.`);
+    document.getElementById('regEmail').value = '';
+  }
+  function toggleMenu() {
+    showToast('📱 Mobile menu — use desktop for full navigation');
+  }
+</script>
+</body>
+</html>
